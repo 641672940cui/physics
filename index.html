@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+    <title>初中物理 · 肌肉记忆训练</title>
+    <style>
+        :root {
+            --bg: #f0f6fb;
+            --surface: #ffffff;
+            --surface2: #e8f1f9;
+            --border: #d0dff0;
+            --text: #1a2d3d;
+            --text2: #5a7a9a;
+            --text3: #3a5a7a;
+            --accent: #4a90d9;
+            --accent-light: #e8f1fb;
+            --accent-dark: #2c6bb0;
+            --correct: #2ca07a;
+            --correct-bg: #e6f7f0;
+            --wrong: #d94a5d;
+            --wrong-bg: #fde8ec;
+            --gold: #c8890a;
+            --gold-bg: #fef9e7;
+            --highlight-yellow: #fff3b0;
+            --highlight-yellow-dark: #8b6914;
+            --fill-blank: #e8f1fb;
+            --fill-blank-border: #4a90d9;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 2px 12px rgba(74, 144, 217, 0.08);
+            --shadow-lg: 0 8px 30px rgba(74, 144, 217, 0.12);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom, 16px);
+        }
+        .header {
+            padding: 14px 14px 2px 14px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(240, 246, 251, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent-dark);
+            margin-bottom: 1px;
+        }
+        .header .subtitle {
+            font-size: 0.7rem;
+            color: var(--text2);
+        }
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px 4px 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            flex-shrink: 0;
+            position: sticky;
+            top: 56px;
+            z-index: 19;
+            background: rgba(240, 246, 251, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            mask-image: linear-gradient(to right, black 88%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+        }
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .tab-btn {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            border-radius: 50px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text3);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(74, 144, 217, 0.3);
+            font-weight: 700;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 6px 8px;
+            margin: 2px 10px 4px 10px;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            gap: 2px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text2);
+        }
+        .stat-value {
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+        .stat-value.correct {
+            color: var(--correct);
+        }
+        .stat-value.wrong {
+            color: var(--wrong);
+        }
+        .stat-value.streak {
+            color: var(--gold);
+        }
+        .main-content {
+            flex: 1;
+            padding: 2px 10px 6px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .progress-wrap {
+            background: var(--surface2);
+            border-radius: 50px;
+            height: 5px;
+            overflow: hidden;
+            margin: 1px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #6db3e8);
+            border-radius: 50px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+        .question-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 14px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.25s ease;
+        }
+        .question-label {
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .question-label .badge {
+            background: var(--accent-light);
+            color: var(--accent-dark);
+            padding: 2px 7px;
+            border-radius: 50px;
+            font-size: 0.58rem;
+            font-weight: 700;
+        }
+        .question-text {
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .question-text .highlight {
+            color: var(--accent-dark);
+            font-weight: 800;
+            background: var(--accent-light);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+        .sub-question {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+        }
+        .sub-question-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--accent-dark);
+            margin-bottom: 4px;
+            letter-spacing: 0.02em;
+        }
+        .sub-question-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+            min-height: 42px;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+            background: var(--surface2);
+        }
+        .option-letter {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+            color: var(--text3);
+        }
+        .option-btn.correct-choice {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+            animation: pulseGreen 0.5s ease;
+        }
+        .option-btn.correct-choice .option-letter {
+            background: var(--correct);
+            border-color: var(--correct);
+            color: #fff;
+        }
+        .option-btn.wrong-choice {
+            border-color: var(--wrong) !important;
+            background: var(--wrong-bg) !important;
+            animation: shake 0.5s ease;
+        }
+        .option-btn.wrong-choice .option-letter {
+            background: var(--wrong);
+            border-color: var(--wrong);
+            color: #fff;
+        }
+        .option-btn.show-correct {
+            border-color: var(--correct) !important;
+            background: var(--correct-bg) !important;
+            opacity: 0.8;
+        }
+        .option-btn.show-correct .option-letter {
+            border-color: var(--correct);
+            color: var(--correct);
+            background: #fff;
+        }
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.65;
+        }
+        @keyframes pulseGreen {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(44, 160, 122, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(44, 160, 122, 0);
+            }
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-4px);
+            }
+            40% {
+                transform: translateX(4px);
+            }
+            60% {
+                transform: translateX(-3px);
+            }
+            80% {
+                transform: translateX(3px);
+            }
+        }
+        .explanation-area {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            line-height: 1.5;
+        }
+        .explanation-area.show {
+            display: block;
+        }
+        .explanation-area.correct-exp {
+            background: var(--correct-bg);
+            border: 1px solid rgba(44, 160, 122, 0.3);
+            color: #1a5c40;
+        }
+        .explanation-area.wrong-exp {
+            background: var(--wrong-bg);
+            border: 1px solid rgba(217, 74, 93, 0.3);
+            color: #7a2030;
+        }
+        .exp-section {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(0, 0, 0, 0.1);
+        }
+        .exp-section:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+        .exp-label {
+            font-weight: 700;
+            font-size: 0.68rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 2px;
+        }
+        .exp-content {
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+        .must-know {
+            background: var(--highlight-yellow);
+            color: var(--highlight-yellow-dark);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+        .exam-question {
+            background: #fff;
+            border: 1px dashed var(--accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 4px;
+            font-size: 0.74rem;
+            color: var(--text3);
+            line-height: 1.6;
+        }
+        .exam-question .blank {
+            display: inline-block;
+            min-width: 50px;
+            padding: 2px 8px;
+            margin: 0 2px;
+            border-bottom: 2px dashed var(--fill-blank-border);
+            background: var(--fill-blank);
+            border-radius: 3px 3px 0 0;
+            text-align: center;
+            font-weight: 700;
+            color: var(--accent-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .exam-question .blank.revealed {
+            border-bottom-style: solid;
+            background: var(--highlight-yellow);
+            color: var(--highlight-yellow-dark);
+            animation: revealPop 0.4s ease;
+        }
+        .exam-question .blank-hint {
+            font-size: 0.6rem;
+            color: var(--text2);
+            font-style: italic;
+        }
+        @keyframes revealPop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+            padding: 0 2px;
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text3);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 42px;
+        }
+        .nav-btn:active {
+            transform: scale(0.96);
+            background: var(--surface2);
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .nav-btn.primary-nav {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 800;
+        }
+        .bottom-actions {
+            display: flex;
+            gap: 6px;
+            padding: 6px 10px 14px 10px;
+            flex-shrink: 0;
+            position: sticky;
+            bottom: 0;
+            background: rgba(240, 246, 251, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 10;
+        }
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text3);
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 42px;
+        }
+        .action-btn:active {
+            transform: scale(0.96);
+        }
+        .action-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 800;
+        }
+        .action-btn.wrongbook-btn {
+            border-color: var(--wrong);
+            color: var(--wrong);
+            font-weight: 700;
+            position: relative;
+        }
+        .wrongbook-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: var(--wrong);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 800;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulseRed 2s infinite;
+        }
+        @keyframes pulseRed {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(217, 74, 93, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(217, 74, 93, 0);
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 30, 50, 0.5);
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 460px;
+            max-height: 80vh;
+            background: var(--surface);
+            border-radius: 20px 20px 0 0;
+            padding: 14px 12px 20px 12px;
+            overflow-y: auto;
+            box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-handle {
+            width: 32px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 50px;
+            margin: 0 auto 6px auto;
+        }
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text);
+        }
+        .wrongbook-item {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+        .wrongbook-item .wb-q {
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--text);
+        }
+        .wrongbook-item .wb-answer {
+            color: var(--correct);
+            font-weight: 700;
+        }
+        .wrongbook-item .wb-your {
+            color: var(--wrong);
+            font-weight: 600;
+            text-decoration: line-through;
+            margin-right: 4px;
+        }
+        .wrongbook-item .wb-explain {
+            color: var(--text2);
+            font-size: 0.68rem;
+            margin-top: 3px;
+            padding-top: 3px;
+            border-top: 1px dashed var(--border);
+        }
+        .modal-close {
+            padding: 12px;
+            border-radius: 50px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px 14px;
+            color: var(--text2);
+            font-size: 0.78rem;
+        }
+        .empty-state .icon {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .complete-banner {
+            text-align: center;
+            padding: 20px 14px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+        .complete-banner .big-emoji {
+            font-size: 3rem;
+            display: block;
+        }
+        .complete-banner h3 {
+            font-size: 1.1rem;
+            margin: 6px 0;
+            color: var(--accent-dark);
+        }
+        .complete-banner p {
+            font-size: 0.8rem;
+            color: var(--text2);
+            margin: 3px 0;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            z-index: 200;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 1.5s forwards;
+            pointer-events: none;
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-16px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <div class="header">
+            <h1>📘 初中物理 · 肌肉记忆训练</h1>
+            <div class="subtitle">广东中考 · 基础量 & 公式强化</div>
+        </div>
+        <div class="tab-nav" id="tabNav">
+            <button class="tab-btn active" data-tab="0">🧱基础量</button>
+            <button class="tab-btn" data-tab="1">🔄单位换算</button>
+            <button class="tab-btn" data-tab="2">📐公式匹配</button>
+            <button class="tab-btn" data-tab="3">⚖️概念辨析</button>
+        </div>
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-item">✅<span class="stat-value correct" id="correctCount">0</span></div>
+            <div class="stat-item">❌<span class="stat-value wrong" id="wrongCount">0</span></div>
+            <div class="stat-item">🔥连对<span class="stat-value streak" id="streakCount">0</span></div>
+            <div class="stat-item">📝<span class="stat-value" id="progressText">0/0</span></div>
+        </div>
+        <div class="main-content" id="mainContent"></div>
+        <div class="nav-buttons" id="navButtons">
+            <button class="nav-btn" id="btnPrev" disabled>◀ 上一题</button>
+            <button class="nav-btn primary-nav" id="btnNext" disabled>下一题 ▶</button>
+        </div>
+        <div class="bottom-actions">
+            <button class="action-btn wrongbook-btn" id="btnWrongbook">📋 错题本<span class="wrongbook-badge hidden" id="wrongbookBadge">0</span></button>
+            <button class="action-btn primary" id="btnRestart">🔄 重刷本模块</button>
+        </div>
+    </div>
+    <div class="modal-overlay hidden" id="modalOverlay">
+        <div class="modal-sheet" id="modalSheet">
+            <div class="modal-handle"></div>
+            <div class="modal-title">📋 我的错题本</div>
+            <div id="wrongbookList"></div>
+            <button class="modal-close" id="btnModalClose">关闭错题本</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 填空题答案数据 ====================
+            // 用于存储每道题的中考真题填空答案
+            var fillAnswersMap = {};
+
+            // ==================== 题库数据 ====================
+
+            // 模块0: 基础物理量记忆
+            var baseQuantities = [
+                { name: '质量', symbol: 'm', unit: '千克(kg)', formula: 'm=ρV 或 m=G/g',
+                    explain: '<span class="must-know">必背：质量是物体固有属性，不随位置改变。</span>1kg=1000g，计算密度、重力时质量必须用kg代入。',
+                    exam: '（2024广东中考）一瓶500mL矿泉水的质量约为？<br>解：ρ水=<span class="blank" data-answer="1.0×10³">点击填空</span>kg/m³，V=500mL=<span class="blank" data-answer="5×10⁻⁴">点击填空</span>m³，m=ρV=<span class="blank" data-answer="0.5">点击填空</span>kg=<span class="blank" data-answer="500">点击填空</span>g',
+                    fillAnswers: ['1.0×10³', '5×10⁻⁴', '0.5', '500'] },
+                { name: '重力', symbol: 'G', unit: '牛顿(N)', formula: 'G=mg',
+                    explain: '<span class="must-know">必背：G=mg，g≈10N/kg（广东中考常取10）。</span>重力方向竖直向下，是地球对物体的吸引力。',
+                    exam: '（2023广东中考）质量为50kg的学生所受重力为？<br>解：G=mg=<span class="blank" data-answer="50">点击填空</span>×<span class="blank" data-answer="10">点击填空</span>=<span class="blank" data-answer="500">点击填空</span>N',
+                    fillAnswers: ['50', '10', '500'] },
+                { name: '密度', symbol: 'ρ', unit: 'kg/m³', formula: 'ρ=m/V',
+                    explain: '<span class="must-know">必背：ρ水=1.0×10³kg/m³。</span>密度是物质本身属性，不随m、V改变。1g/cm³=10³kg/m³。',
+                    exam: '（2024广东中考）质量为54g的铝块体积为20cm³，其密度为？<br>解：ρ=m/V=<span class="blank" data-answer="54">点击填空</span>/<span class="blank" data-answer="20">点击填空</span>=<span class="blank" data-answer="2.7">点击填空</span>g/cm³=<span class="blank" data-answer="2.7×10³">点击填空</span>kg/m³',
+                    fillAnswers: ['54', '20', '2.7', '2.7×10³'] },
+                { name: '压强', symbol: 'p', unit: '帕斯卡(Pa)', formula: 'p=F/S',
+                    explain: '<span class="must-know">必背：1Pa=1N/m²，面积S必须用m²！</span>1cm²=10⁻⁴m²。液体压强p=ρgh。',
+                    exam: '（2023广东中考）中学生双脚站立时对地面的压强约为？<br>解：F≈G=<span class="blank" data-answer="500">点击填空</span>N，S≈<span class="blank" data-answer="0.03">点击填空</span>m²，p=F/S≈<span class="blank" data-answer="1.5×10⁴">点击填空</span>Pa',
+                    fillAnswers: ['500', '0.03', '1.5×10⁴'] },
+                { name: '功', symbol: 'W', unit: '焦耳(J)', formula: 'W=Fs',
+                    explain: '<span class="must-know">必背：W=Fs（力×力的方向上的距离）。</span>力与距离方向垂直时不做功！1J=1N·m。',
+                    exam: '（2024广东中考）用50N水平推力使物体移动2m，推力做功为？<br>解：W=Fs=<span class="blank" data-answer="50">点击填空</span>×<span class="blank" data-answer="2">点击填空</span>=<span class="blank" data-answer="100">点击填空</span>J',
+                    fillAnswers: ['50', '2', '100'] },
+                { name: '功率', symbol: 'P', unit: '瓦特(W)', formula: 'P=W/t=Fv',
+                    explain: '<span class="must-know">必背：P=W/t=Fv，1W=1J/s。</span>功率表示做功快慢，功率大≠效率高。',
+                    exam: '（2023广东中考）起重机10s内将重物提升5m做功2000J，功率为？<br>解：P=W/t=<span class="blank" data-answer="2000">点击填空</span>/<span class="blank" data-answer="10">点击填空</span>=<span class="blank" data-answer="200">点击填空</span>W',
+                    fillAnswers: ['2000', '10', '200'] },
+                { name: '机械效率', symbol: 'η', unit: '无(用%表示)', formula: 'η=W有/W总×100%',
+                    explain: '<span class="must-know">必背：η=G/(nF)是广东中考神器公式。</span>η永远<100%（总有摩擦等额外功）。',
+                    exam: '（2024广东中考）滑轮组(n=3)将900N物体提升4m，F=400N，η=？<br>解：η=G/(nF)=<span class="blank" data-answer="900">点击填空</span>/(<span class="blank" data-answer="3">点击填空</span>×<span class="blank" data-answer="400">点击填空</span>)=<span class="blank" data-answer="75%">点击填空</span>',
+                    fillAnswers: ['900', '3', '400', '75%'] },
+                { name: '电流', symbol: 'I', unit: '安培(A)', formula: 'I=U/R',
+                    explain: '<span class="must-know">必背：串联电路电流处处相等。</span>并联电路干路电流=各支路电流之和。电流表串联接入。',
+                    exam: '（2023广东中考）R₁=10Ω、R₂=20Ω串联在6V电路中，电流为？<br>解：R总=<span class="blank" data-answer="30">点击填空</span>Ω，I=U/R总=<span class="blank" data-answer="6">点击填空</span>/<span class="blank" data-answer="30">点击填空</span>=<span class="blank" data-answer="0.2">点击填空</span>A',
+                    fillAnswers: ['30', '6', '30', '0.2'] },
+                { name: '电压', symbol: 'U', unit: '伏特(V)', formula: 'U=IR',
+                    explain: '<span class="must-know">必背：家庭电路电压220V，一节干电池1.5V。</span>电压是形成电流的原因（类比水压）。',
+                    exam: '（2024广东中考）家庭电路中用电器正常工作电压为？<br>答：<span class="blank" data-answer="220">点击填空</span>V',
+                    fillAnswers: ['220'] },
+                { name: '电阻', symbol: 'R', unit: '欧姆(Ω)', formula: 'R=U/I',
+                    explain: '<span class="must-know">必背：R=ρL/S，电阻是导体本身性质。</span>多档位核心：P=U²/R，U固定时R越小P越大。',
+                    exam: '（2023广东中考）导线两端电压3V，通过电流0.5A，电阻为？<br>解：R=U/I=<span class="blank" data-answer="3">点击填空</span>/<span class="blank" data-answer="0.5">点击填空</span>=<span class="blank" data-answer="6">点击填空</span>Ω',
+                    fillAnswers: ['3', '0.5', '6'] },
+                { name: '电功(电能)', symbol: 'W', unit: '焦耳(J)/千瓦时(kW·h)', formula: 'W=Pt=UIt',
+                    explain: '<span class="must-know">必背：1度=1kW·h=3.6×10⁶J。</span>kW·h对应kW和h，J对应W和s。',
+                    exam: '（2024广东中考）1000W电热水壶工作6min消耗电能为？<br>解：t=6min=<span class="blank" data-answer="360">点击填空</span>s，W=Pt=<span class="blank" data-answer="1000">点击填空</span>×<span class="blank" data-answer="360">点击填空</span>=<span class="blank" data-answer="3.6×10⁵">点击填空</span>J=<span class="blank" data-answer="0.1">点击填空</span>kW·h',
+                    fillAnswers: ['360', '1000', '360', '3.6×10⁵', '0.1'] },
+                { name: '电功率', symbol: 'P', unit: '瓦特(W)/千瓦(kW)', formula: 'P=UI=I²R=U²/R',
+                    explain: '<span class="must-know">必背：P=UI=I²R=U²/R（纯电阻适用）。</span>灯泡亮度由实际功率决定。',
+                    exam: '（2023广东中考）220V 100W灯泡正常发光时电流为？<br>解：I=P/U=<span class="blank" data-answer="100">点击填空</span>/<span class="blank" data-answer="220">点击填空</span>≈<span class="blank" data-answer="0.45">点击填空</span>A',
+                    fillAnswers: ['100', '220', '0.45'] },
+            ];
+
+            function generateBaseQuantityQuestions() {
+                var questions = [];
+                baseQuantities.forEach(function(qty, idx) {
+                    var symbolOpts = generateSymbolOptions(qty);
+                    var unitOpts = generateUnitOptions(qty);
+                    var formulaOpts = generateFormulaOptions(qty);
+                    var qId = 'base_' + idx;
+                    fillAnswersMap[qId] = qty.fillAnswers;
+                    questions.push({
+                        id: qId,
+                        text: '物理量 <span class="highlight">' + qty.name + '</span>',
+                        subQuestions: [
+                            { label: '【第1问】字母符号', text: qty.name + '的字母符号是？', options: symbolOpts,
+                                answer: qty.symbol },
+                            { label: '【第2问】国际单位', text: qty.name + '的国际单位是？', options: unitOpts,
+                                answer: qty.unit },
+                            { label: '【第3问】核心公式', text: qty.name + '的核心公式是？', options: formulaOpts,
+                                answer: qty.formula },
+                        ],
+                        explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">' +
+                            qty.name + '：符号 <b>' + qty.symbol + '</b>，单位 <b>' + qty.unit + '</b>，核心公式 <b>' +
+                            qty.formula + '</b></div></div>' +
+                            '<div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content">' +
+                            qty.explain + '</div></div>' +
+                            '<div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">' +
+                            qty.exam + '</div></div>',
+                        module: 0,
+                    });
+                });
+                return questions.sort(function() { return Math.random() - 0.5; });
+            }
+
+            function generateSymbolOptions(correct) {
+                var symbols = [];
+                baseQuantities.forEach(function(q) { if (symbols.indexOf(q.symbol) === -1) symbols.push(q.symbol); });
+                var opts = [correct.symbol];
+                while (opts.length < 4) { var r = symbols[Math.floor(Math.random() * symbols.length)]; if (opts.indexOf(
+                        r) === -1) opts.push(r); }
+                return opts.sort(function() { return Math.random() - 0.5; });
+            }
+
+            function generateUnitOptions(correct) {
+                var units = [];
+                baseQuantities.forEach(function(q) { if (units.indexOf(q.unit) === -1) units.push(q.unit); });
+                var opts = [correct.unit];
+                while (opts.length < 4) { var r = units[Math.floor(Math.random() * units.length)]; if (opts.indexOf(r) ===
+                        -1) opts.push(r); }
+                return opts.sort(function() { return Math.random() - 0.5; });
+            }
+
+            function generateFormulaOptions(correct) {
+                var formulas = [];
+                baseQuantities.forEach(function(q) { if (formulas.indexOf(q.formula) === -1) formulas.push(q.formula); });
+                var opts = [correct.formula];
+                while (opts.length < 4) { var r = formulas[Math.floor(Math.random() * formulas.length)]; if (opts.indexOf(
+                        r) === -1) opts.push(r); }
+                return opts.sort(function() { return Math.random() - 0.5; });
+            }
+
+            // 模块1: 单位换算
+            var unitConversionQuestions = [
+                { id: 'unit_0', text: '500g 等于多少 kg？', options: ['0.05 kg', '0.5 kg', '5 kg', '50 kg'],
+                    answer: '0.5 kg',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">质量单位换算：1kg=<b>1000g</b>，克→千克 <b>÷1000</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1kg=1000g</span>，500÷1000=<b>0.5kg</b>。中考考法：计算密度ρ=m/V、重力G=mg时，质量必须用kg。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">一瓶500mL矿泉水的质量？<br>m=ρV=<span class="blank" data-answer="1.0×10³">点击填空</span>×<span class="blank" data-answer="5×10⁻⁴">点击填空</span>=<span class="blank" data-answer="0.5">点击填空</span>kg=<span class="blank" data-answer="500">点击填空</span>g</div></div>',
+                    fillAnswers: ['1.0×10³', '5×10⁻⁴', '0.5', '500'] },
+                { id: 'unit_1', text: '20cm 等于多少 m？', options: ['0.02 m', '0.2 m', '2 m', '200 m'],
+                answer: '0.2 m',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">长度单位换算：1m=<b>100cm</b>，厘米→米 <b>÷100</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1m=100cm</span>，20÷100=<b>0.2m</b>。中考考法：计算功W=Fs时距离s必须用m。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">物体移动200cm，s=？<br>s=<span class="blank" data-answer="2">点击填空</span>m，代入W=Fs计算</div></div>',
+                    fillAnswers: ['2'] },
+                { id: 'unit_2', text: '10min 等于多少 s？', options: ['60 s', '100 s', '600 s', '3600 s'],
+                answer: '600 s',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">时间单位换算：1min=<b>60s</b>，分钟→秒 <b>×60</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1min=60s</span>，10×60=<b>600s</b>。中考考法：计算功率P=W/t时t必须用s。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">某机器1min做功3000J，功率？<br>t=<span class="blank" data-answer="60">点击填空</span>s，P=<span class="blank" data-answer="3000">点击填空</span>/<span class="blank" data-answer="60">点击填空</span>=<span class="blank" data-answer="50">点击填空</span>W</div></div>',
+                    fillAnswers: ['60', '3000', '60', '50'] },
+                { id: 'unit_3', text: '100cm² 等于多少 m²？', options: ['0.001 m²', '0.01 m²', '0.1 m²', '1 m²'],
+                    answer: '0.01 m²',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">面积单位换算：1m²=<b>10000cm²</b>，cm²→m² <b>÷10000</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1m²=10⁴cm²（极易错！）</span>100÷10000=<b>0.01m²</b>。中考考法：计算压强p=F/S时S必须用m²。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">受力面积200cm²，压力100N，压强？<br>S=<span class="blank" data-answer="0.02">点击填空</span>m²，p=<span class="blank" data-answer="100">点击填空</span>/<span class="blank" data-answer="0.02">点击填空</span>=<span class="blank" data-answer="5000">点击填空</span>Pa</div></div>',
+                    fillAnswers: ['0.02', '100', '0.02', '5000'] },
+                { id: 'unit_4', text: '72km/h 等于多少 m/s？', options: ['10 m/s', '20 m/s', '36 m/s', '72 m/s'],
+                    answer: '20 m/s',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">速度单位换算：1m/s=<b>3.6km/h</b>，km/h→m/s <b>÷3.6</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1m/s=3.6km/h</span>，72÷3.6=<b>20m/s</b>。中考考法：计算功率P=Fv时v必须用m/s。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">汽车72km/h匀速，牵引力2000N，功率？<br>v=<span class="blank" data-answer="20">点击填空</span>m/s，P=Fv=<span class="blank" data-answer="2000">点击填空</span>×<span class="blank" data-answer="20">点击填空</span>=<span class="blank" data-answer="40000">点击填空</span>W=<span class="blank" data-answer="40">点击填空</span>kW</div></div>',
+                    fillAnswers: ['20', '2000', '20', '40000', '40'] },
+                { id: 'unit_5', text: '2.5kW·h 等于多少 J？', options: ['9×10⁵ J', '9×10⁶ J', '2.5×10³ J',
+                        '3.6×10⁶ J'], answer: '9×10⁶ J',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">电能单位换算：1kW·h=<b>3.6×10⁶J</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1度=1kW·h=3.6×10⁶J</span>，2.5×3.6×10⁶=<b>9×10⁶J</b>。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">某家庭一月用电100度，合多少J？<br><span class="blank" data-answer="100">点击填空</span>×<span class="blank" data-answer="3.6×10⁶">点击填空</span>=<span class="blank" data-answer="3.6×10⁸">点击填空</span>J</div></div>',
+                    fillAnswers: ['100', '3.6×10⁶', '3.6×10⁸'] },
+                { id: 'unit_6', text: '0.5kW 等于多少 W？', options: ['5 W', '50 W', '500 W', '5000 W'],
+                answer: '500 W',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">功率单位换算：1kW=<b>1000W</b>，千瓦→瓦 <b>×1000</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1kW=1000W</span>，0.5×1000=<b>500W</b>。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">某空调功率2kW，合？<br>2×<span class="blank" data-answer="1000">点击填空</span>=<span class="blank" data-answer="2000">点击填空</span>W</div></div>',
+                    fillAnswers: ['1000', '2000'] },
+                { id: 'unit_7', text: '1.2t 等于多少 kg？', options: ['12 kg', '120 kg', '1200 kg', '12000 kg'],
+                    answer: '1200 kg',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">质量单位换算：1t=<b>1000kg</b>，吨→千克 <b>×1000</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1t=1000kg</span>，1.2×1000=<b>1200kg</b>。中考考法：计算重力G=mg时质量必须用kg。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">一辆汽车重1.5t，重力？<br>m=<span class="blank" data-answer="1500">点击填空</span>kg，G=mg=<span class="blank" data-answer="1500">点击填空</span>×<span class="blank" data-answer="10">点击填空</span>=<span class="blank" data-answer="15000">点击填空</span>N</div></div>',
+                    fillAnswers: ['1500', '1500', '10', '15000'] },
+                { id: 'unit_8', text: '30mm² 等于多少 m²？', options: ['3×10⁻⁴ m²', '3×10⁻⁵ m²', '3×10⁻⁶ m²',
+                        '3×10⁻³ m²'], answer: '3×10⁻⁵ m²',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">面积单位换算：1m²=<b>10⁶mm²</b>，mm²→m² <b>÷10⁶</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1m²=10⁶mm²</span>，30÷10⁶=<b>3×10⁻⁵m²</b>。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">导线横截面积0.5mm²，合？<br>0.5÷10⁶=<span class="blank" data-answer="5×10⁻⁷">点击填空</span>m²</div></div>',
+                    fillAnswers: ['5×10⁻⁷'] },
+                { id: 'unit_9', text: '5min 等于多少 h？', options: ['1/6 h', '1/12 h', '1/20 h', '0.5 h'],
+                answer: '1/12 h',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">时间单位换算：1h=<b>60min</b>，分钟→小时 <b>÷60</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1h=60min</span>，5÷60=<b>1/12h</b>。中考考法：计算电能kW·h时t必须用h。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">用电器工作15min，合？<br>15÷<span class="blank" data-answer="60">点击填空</span>=<span class="blank" data-answer="0.25">点击填空</span>h</div></div>',
+                    fillAnswers: ['60', '0.25'] },
+                { id: 'unit_10', text: '1度电 等于多少 J？', options: ['3.6×10³ J', '3.6×10⁶ J', '1×10⁶ J',
+                        '3.6×10⁵ J'], answer: '3.6×10⁶ J',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">1度电=<b>1kW·h</b>=1000W×3600s=<b>3.6×10⁶J</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1度=3.6×10⁶J（中考必考换算！）</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">某家庭一月用电200度，合？<br>200×<span class="blank" data-answer="3.6×10⁶">点击填空</span>=<span class="blank" data-answer="7.2×10⁸">点击填空</span>J</div></div>',
+                    fillAnswers: ['3.6×10⁶', '7.2×10⁸'] },
+                { id: 'unit_11', text: '15m/s 等于多少 km/h？', options: ['36 km/h', '54 km/h', '60 km/h',
+                        '72 km/h'], answer: '54 km/h',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">速度单位换算：1m/s=<b>3.6km/h</b>，m/s→km/h <b>×3.6</b></div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：1m/s=3.6km/h</span>，15×3.6=<b>54km/h</b>。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">某运动员速度10m/s，合？<br>10×<span class="blank" data-answer="3.6">点击填空</span>=<span class="blank" data-answer="36">点击填空</span>km/h</div></div>',
+                    fillAnswers: ['3.6', '36'] },
+            ];
+
+            // 模块2: 公式匹配
+            var formulaQuestions = [
+                { id: 'formula_0', text: '求滑轮组的机械效率，广东中考最常用的推导式是？', options: ['η=G/(nF)',
+                        'η=W/t', 'η=F/s', 'η=P/v'
+                    ], answer: 'η=G/(nF)',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">G=物体重力(N)，n=吊动滑轮的绳段数，F=绳端拉力(N)。η=G/(nF)</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：η=G/(nF)是广东中考神器公式！</span>滑轮组计算题几乎必用。</div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">n=2，G=600N，F=400N，η=？<br>η=<span class="blank" data-answer="600">点击填空</span>/(<span class="blank" data-answer="2">点击填空</span>×<span class="blank" data-answer="400">点击填空</span>)=<span class="blank" data-answer="75%">点击填空</span></div></div>',
+                    fillAnswers: ['600', '2', '400', '75%'] },
+                { id: 'formula_1', text: '汽车以速度v匀速行驶，牵引力F的功率为？', options: ['P=Fv', 'P=F/s',
+                        'P=v/F', 'P=F+v'
+                    ], answer: 'P=Fv',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">P=W/t=Fs/t=<b>Fv</b>。F=牵引力(N)，v=速度(m/s)。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：P=Fv，v必须用m/s。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">汽车72km/h匀速，牵引力2000N，功率？<br>v=<span class="blank" data-answer="20">点击填空</span>m/s，P=<span class="blank" data-answer="2000">点击填空</span>×<span class="blank" data-answer="20">点击填空</span>=<span class="blank" data-answer="40000">点击填空</span>W</div></div>',
+                    fillAnswers: ['20', '2000', '20', '40000'] },
+                { id: 'formula_2', text: '电饭煲在家庭电路中，判断加热档用哪个公式？', options: [
+                    'P=U²/R（R小→高档）', 'P=I²R（R大→高档）', 'P=UI（U可变）', 'P=Wt'
+                    ], answer: 'P=U²/R（R小→高档）',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">家庭电路电压<b>U=220V固定不变</b>，根据P=U²/R，R越小P越大。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：电阻越小越猛火（高档）！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">R₁=44Ω单独工作→加热档<br>P=U²/R=<span class="blank" data-answer="220">点击填空</span>²/<span class="blank" data-answer="44">点击填空</span>=<span class="blank" data-answer="1100">点击填空</span>W</div></div>',
+                    fillAnswers: ['220', '44', '1100'] },
+                { id: 'formula_3', text: '求电流通过电阻产生的热功率，用哪个公式？', options: ['P=I²R', 'P=U²/R',
+                        'P=UI', 'P=W/t'
+                    ], answer: 'P=I²R',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">焦耳定律：Q=I²Rt，热功率<b>P=I²R</b>。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：P=I²R适用于纯电阻发热。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">R=10Ω，I=2A，热功率？<br>P=<span class="blank" data-answer="2">点击填空</span>²×<span class="blank" data-answer="10">点击填空</span>=<span class="blank" data-answer="40">点击填空</span>W</div></div>',
+                    fillAnswers: ['2', '10', '40'] },
+                { id: 'formula_4', text: '计算用电器消耗的电能（单位kW·h），正确做法是？', options: [
+                    'W=Pt（P用kW，t用h）', 'W=Pt（P用W，t用s）', 'W=UIt（U用kV）', 'W=Fs'
+                    ], answer: 'W=Pt（P用kW，t用h）',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">千瓦时=<b>千瓦×小时</b>。W=Pt，P用kW，t用h。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：kW·h→kW×h，单位必须对号入座！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">2000W空调工作30min，耗电？<br>P=<span class="blank" data-answer="2">点击填空</span>kW，t=<span class="blank" data-answer="0.5">点击填空</span>h，W=<span class="blank" data-answer="1">点击填空</span>kW·h</div></div>',
+                    fillAnswers: ['2', '0.5', '1'] },
+                { id: 'formula_5', text: '提升重物时，克服重力做的有用功是？', options: ['W=Gh', 'W=Fs', 'W=Pt',
+                        'W=Fv'
+                    ], answer: 'W=Gh',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">G=物体重力(N)，h=竖直上升高度(m)。<b>W有=Gh</b>。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：有用功=Gh（竖直提升）。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">将200N物体提升5m，有用功？<br>W=<span class="blank" data-answer="200">点击填空</span>×<span class="blank" data-answer="5">点击填空</span>=<span class="blank" data-answer="1000">点击填空</span>J</div></div>',
+                    fillAnswers: ['200', '5', '1000'] },
+                { id: 'formula_6', text: '滑轮组中，绳端拉力做的总功是？', options: ['W=Fs', 'W=Gh', 'W=Pt',
+                        'W=mgh'
+                    ], answer: 'W=Fs',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">F=绳端拉力(N)，s=绳端移动距离(m)。<b>s=nh</b>。W总=Fs。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：总功W=Fs，s=nh。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">n=2，F=300N，物体上升3m<br>s=<span class="blank" data-answer="2">点击填空</span>×<span class="blank" data-answer="3">点击填空</span>=<span class="blank" data-answer="6">点击填空</span>m，W总=<span class="blank" data-answer="300">点击填空</span>×<span class="blank" data-answer="6">点击填空</span>=<span class="blank" data-answer="1800">点击填空</span>J</div></div>',
+                    fillAnswers: ['2', '3', '6', '300', '6', '1800'] },
+                { id: 'formula_7', text: '求液体内部压强，用哪个公式？', options: ['p=ρgh', 'p=F/S', 'p=G/S',
+                        'p=ρgV'
+                    ], answer: 'p=ρgh',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">ρ=液体密度，h=<b>深度(m)</b>（从液面向下的距离）。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：p=ρgh，h是深度不是高度！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">水深2m处压强？<br>p=<span class="blank" data-answer="1.0×10³">点击填空</span>×<span class="blank" data-answer="10">点击填空</span>×<span class="blank" data-answer="2">点击填空</span>=<span class="blank" data-answer="2×10⁴">点击填空</span>Pa</div></div>',
+                    fillAnswers: ['1.0×10³', '10', '2', '2×10⁴'] },
+                { id: 'formula_8', text: '阿基米德原理求浮力，公式是？', options: ['F浮=ρ液gV排', 'F浮=G物',
+                        'F浮=mg', 'F浮=pS'
+                    ], answer: 'F浮=ρ液gV排',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">ρ液=液体密度，V排=排开液体的体积。<b>F浮=ρ液gV排</b>。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：F浮=ρ液gV排。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">物体浸入水中V排=0.001m³，浮力？<br>F浮=<span class="blank" data-answer="1.0×10³">点击填空</span>×<span class="blank" data-answer="10">点击填空</span>×<span class="blank" data-answer="0.001">点击填空</span>=<span class="blank" data-answer="10">点击填空</span>N</div></div>',
+                    fillAnswers: ['1.0×10³', '10', '0.001', '10'] },
+                { id: 'formula_9', text: '用比热容计算物体吸收的热量，公式是？', options: ['Q=cmΔt', 'Q=Pt',
+                        'Q=W', 'Q=mq'
+                    ], answer: 'Q=cmΔt',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">c=比热容，m=质量，Δt=温度变化量。<b>Q=cmΔt</b>。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：Q=cmΔt，c水=4.2×10³J/(kg·℃)。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">2kg水从20℃加热到100℃，Q吸？<br>Q=<span class="blank" data-answer="4.2×10³">点击填空</span>×<span class="blank" data-answer="2">点击填空</span>×<span class="blank" data-answer="80">点击填空</span>=<span class="blank" data-answer="6.72×10⁵">点击填空</span>J</div></div>',
+                    fillAnswers: ['4.2×10³', '2', '80', '6.72×10⁵'] },
+                { id: 'formula_10', text: '电功率的定义式是？', options: ['P=UI', 'P=Wt', 'P=Fv', 'P=U+I'],
+                answer: 'P=UI',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">P=W/t=<b>UI</b>。这是定义式。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：P=UI（屁等于U爱）。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">用电器两端6V，电流0.5A，功率？<br>P=<span class="blank" data-answer="6">点击填空</span>×<span class="blank" data-answer="0.5">点击填空</span>=<span class="blank" data-answer="3">点击填空</span>W</div></div>',
+                    fillAnswers: ['6', '0.5', '3'] },
+                { id: 'formula_11', text: '欧姆定律的公式是？', options: ['I=U/R', 'R=U/I', 'U=IR', 'P=UI'],
+                answer: 'I=U/R',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content"><b>I=U/R</b>，电流与电压成正比，与电阻成反比。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：I=U/R。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">R=20Ω两端电压4V，电流？<br>I=<span class="blank" data-answer="4">点击填空</span>/<span class="blank" data-answer="20">点击填空</span>=<span class="blank" data-answer="0.2">点击填空</span>A</div></div>',
+                    fillAnswers: ['4', '20', '0.2'] },
+            ];
+
+            // 模块3: 概念辨析
+            var conceptQuestions = [
+                { id: 'concept_0', text: '功和功率的主要区别是？', options: ['功是做功的多少，功率是做功的快慢',
+                        '功是快慢，功率是总量', '两者没有本质区别', '功率=功×时间'
+                    ], answer: '功是做功的多少，功率是做功的快慢',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">功W(J)=总量，功率P(W)=W/t=快慢。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：功=总量，功率=快慢。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">甲做功100J用5s，乙做功200J用20s，谁功率大？<br>甲P=<span class="blank" data-answer="20">点击填空</span>W，乙P=<span class="blank" data-answer="10">点击填空</span>W，<span class="blank" data-answer="甲">点击填空</span>大</div></div>',
+                    fillAnswers: ['20', '10', '甲'] },
+                { id: 'concept_1', text: '功率大的机器，其机械效率一定高吗？', options: [
+                    '不一定，功率和效率是两个概念', '一定高', '一定低', '两者成正比'
+                    ], answer: '不一定，功率和效率是两个概念',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">功率P=快慢，效率η=有用占比。两者互不决定。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：功率大≠效率高！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">辨析：功率大的机器效率一定高？（<span class="blank" data-answer="×">点击填空</span>）功率和效率没有必然联系</div></div>',
+                    fillAnswers: ['×'] },
+                { id: 'concept_2', text: '机械效率η的取值范围是？', options: ['0<η<100%', 'η可以大于100%',
+                        'η=100%是常态', 'η可以是负数'
+                    ], answer: '0<η<100%',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">由于总有额外功，W有永远小于W总。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：η永远<100%！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">滑轮组η=75%，额外功占总功的？<br><span class="blank" data-answer="25">点击填空</span>%</div></div>',
+                    fillAnswers: ['25'] },
+                { id: 'concept_3', text: '电功和电功率的区别是？', options: ['电功是用电总量，电功率是快慢',
+                    '两者相同', '电功率是用电总量', '电功是快慢'
+                    ], answer: '电功是用电总量，电功率是快慢',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">电功W(kW·h)=总量（看电表），电功率P(W)=快慢（看亮度）。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：电功看电表，电功率看亮度。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">220V 100W灯泡工作10h<br>电功率=<span class="blank" data-answer="100">点击填空</span>W，电功=<span class="blank" data-answer="1">点击填空</span>kW·h</div></div>',
+                    fillAnswers: ['100', '1'] },
+                { id: 'concept_4', text: '重力与质量的关系正确的是？', options: [
+                    'G=mg，重力是力(N)，质量是属性(kg)', '重力=质量', '质量是力的一种', 'G=m/g'
+                    ], answer: 'G=mg，重力是力(N)，质量是属性(kg)',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">质量m(kg)=惯性量度（不变），重力G(N)=地球引力（可变）。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：G=mg，g≈10N/kg。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">月球上质量<span class="blank" data-answer="不变">点击填空</span>，重力<span class="blank" data-answer="变小">点击填空</span>（g月≈g地/6）</div></div>',
+                    fillAnswers: ['不变', '变小'] },
+                { id: 'concept_5', text: '压强和压力的区别是？', options: ['压强=压力÷受力面积', '压强=压力',
+                        '压力=压强×体积', '两者没有区别'
+                    ], answer: '压强=压力÷受力面积',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">压强p=F/S是压力的作用效果。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：p=F/S，S是受力面积。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">图钉尖面积0.05mm²=5×10⁻⁸m²，压力20N<br>p=<span class="blank" data-answer="20">点击填空</span>/<span class="blank" data-answer="5×10⁻⁸">点击填空</span>=<span class="blank" data-answer="4×10⁸">点击填空</span>Pa</div></div>',
+                    fillAnswers: ['20', '5×10⁻⁸', '4×10⁸'] },
+                { id: 'concept_6', text: '电压和电流的因果关系是？', options: ['电压是原因，电流是结果',
+                    '电流是原因，电压是结果', '两者互为因果', '电压=电流'
+                    ], answer: '电压是原因，电流是结果',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">电压U类比水压，电流I类比水流。有电压才可能有电流。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：电压是原因，电流是结果。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">形成电流的条件：①有<span class="blank" data-answer="电压">点击填空</span> ②电路<span class="blank" data-answer="闭合">点击填空</span></div></div>',
+                    fillAnswers: ['电压', '闭合'] },
+                { id: 'concept_7', text: '电阻的大小取决于？', options: ['导体的材料、长度、横截面积',
+                    '电压大小', '电流大小', '功率大小'
+                    ], answer: '导体的材料、长度、横截面积',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">R=ρL/S，电阻是导体本身性质。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：R与U、I无关。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">导线拉长为原来2倍：L×<span class="blank" data-answer="2">点击填空</span>，S÷<span class="blank" data-answer="2">点击填空</span>，R变为<span class="blank" data-answer="4">点击填空</span>倍</div></div>',
+                    fillAnswers: ['2', '2', '4'] },
+                { id: 'concept_8', text: '热量和温度的区别是？', options: [
+                    '热量是能量转移量(J)，温度是冷热程度(℃)', '两者相同', '温度是能量', '热量=温度×质量'
+                    ], answer: '热量是能量转移量(J)，温度是冷热程度(℃)',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">热量Q(J)=传递的能量，温度(℃)=状态量。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：热量≠温度。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">0℃冰→0℃水：<span class="blank" data-answer="吸热">点击填空</span>但温度<span class="blank" data-answer="不变">点击填空</span></div></div>',
+                    fillAnswers: ['吸热', '不变'] },
+                { id: 'concept_9', text: '密度和质量的区别是？', options: ['密度=质量/体积，是物质属性',
+                    '密度=质量', '质量=密度×面积', '两者没区别'
+                    ], answer: '密度=质量/体积，是物质属性',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">ρ=m/V，密度不随m、V改变。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：ρ水=1.0×10³kg/m³。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">一块铁切去一半，密度<span class="blank" data-answer="不变">点击填空</span>（密度是<span class="blank" data-answer="物质属性">点击填空</span>）</div></div>',
+                    fillAnswers: ['不变', '物质属性'] },
+                { id: 'concept_10', text: '1度电是哪个物理量的单位？', options: ['电功（电能）', '电功率',
+                    '电压', '电流'
+                    ], answer: '电功（电能）',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">1度=1kW·h，是电能（电功）单位。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：度=kW·h=电功单位。</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">200度=200<span class="blank" data-answer="kW·h">点击填空</span>，是<span class="blank" data-answer="电功">点击填空</span>（物理量名称）</div></div>',
+                    fillAnswers: ['kW·h', '电功'] },
+                { id: 'concept_11', text: '多档位用电器中，高档位对应的电路特征是？', options: [
+                    '电阻最小，功率最大', '电阻最大，功率最小', '电压最高', '电流最小'
+                    ], answer: '电阻最小，功率最大',
+                    explain: '<div class="exp-section"><div class="exp-label">📖 变量解释</div><div class="exp-content">U=220V固定，P=U²/R，R越小P越大。</div></div><div class="exp-section"><div class="exp-label">💡 记忆与考点</div><div class="exp-content"><span class="must-know">必背：电阻越小越猛火！</span></div></div><div class="exp-section"><div class="exp-label">📝 中考真题（点击空白处查看答案）</div><div class="exam-question">电饭煲加热：两电阻<span class="blank" data-answer="并联">点击填空</span>(R最小≈22Ω)<br>P=<span class="blank" data-answer="220">点击填空</span>²/<span class="blank" data-answer="22">点击填空</span>=<span class="blank" data-answer="2200">点击填空</span>W(猛火)</div></div>',
+                    fillAnswers: ['并联', '220', '22', '2200'] },
+            ];
+
+            // 注册所有题目的fillAnswers
+            baseQuantities.forEach(function(qty, idx) { fillAnswersMap['base_' + idx] = qty.fillAnswers; });
+            unitConversionQuestions.forEach(function(q) { fillAnswersMap[q.id] = q.fillAnswers; });
+            formulaQuestions.forEach(function(q) { fillAnswersMap[q.id] = q.fillAnswers; });
+            conceptQuestions.forEach(function(q) { fillAnswersMap[q.id] = q.fillAnswers; });
+
+            var allQuestionPools = [
+                generateBaseQuantityQuestions(),
+                unitConversionQuestions,
+                formulaQuestions,
+                conceptQuestions,
+            ];
+
+            // ==================== 填空题点击事件委托 ====================
+            document.addEventListener('click', function(e) {
+                var blank = e.target.closest('.blank');
+                if (!blank) return;
+                if (blank.classList.contains('revealed')) return;
+                var answer = blank.getAttribute('data-answer');
+                blank.textContent = answer;
+                blank.classList.add('revealed');
+                blank.style.cursor = 'default';
+            });
+
+            // ==================== 状态管理 ====================
+            var currentTab = 0;
+            var currentQuestionIndex = 0;
+            var shuffledQuestions = [];
+            var correctCount = 0;
+            var wrongCount = 0;
+            var streakCount = 0;
+            var answered = false;
+            var wrongbook = [];
+            var questionHistory = [];
+            var subAnswers = {};
+            var subCorrect = {};
+            var subAnswered = {};
+            var allSubAnswered = false;
+
+            function loadWrongbook() { try { var s = localStorage.getItem('physics_wrongbook_v6'); if (s) wrongbook =
+                        JSON.parse(s); } catch (e) { wrongbook = []; } }
+
+            function saveWrongbook() { try { localStorage.setItem('physics_wrongbook_v6', JSON.stringify(
+                wrongbook)); } catch (e) {} }
+
+            function addToWrongbook(question, userAnswer) { var exists = wrongbook.some(function(w) { return w.text ===
+                    question.text && w.answer === question.answer; }); if (!exists) { wrongbook.push({ text: question
+                        .text, options: question.options || [], answer: question.answer, explain: question.explain,
+                        userAnswer: userAnswer, module: question.module });
+                    saveWrongbook(); }
+                updateWrongbookBadge(); }
+
+            function removeFromWrongbook(question) { var before = wrongbook.length;
+            wrongbook = wrongbook.filter(function(w) { return !(w.text === question.text && w.answer === question
+                .answer); }); if (wrongbook.length < before) saveWrongbook();
+            updateWrongbookBadge(); }
+
+            function updateWrongbookBadge() { var badge = document.getElementById('wrongbookBadge'); if (wrongbook.length >
+                    0) { badge.classList.remove('hidden');
+                    badge.textContent = wrongbook.length > 99 ? '99+' : wrongbook.length; } else badge.classList.add(
+                        'hidden'); }
+
+            var mainContent = document.getElementById('mainContent');
+            var correctCountEl = document.getElementById('correctCount');
+            var wrongCountEl = document.getElementById('wrongCount');
+            var streakCountEl = document.getElementById('streakCount');
+            var progressTextEl = document.getElementById('progressText');
+            var btnRestart = document.getElementById('btnRestart');
+            var btnWrongbook = document.getElementById('btnWrongbook');
+            var modalOverlay = document.getElementById('modalOverlay');
+            var modalSheet = document.getElementById('modalSheet');
+            var wrongbookList = document.getElementById('wrongbookList');
+            var btnModalClose = document.getElementById('btnModalClose');
+            var tabBtns = document.querySelectorAll('.tab-btn');
+            var btnPrev = document.getElementById('btnPrev');
+            var btnNext = document.getElementById('btnNext');
+            var navButtons = document.getElementById('navButtons');
+
+            function showToast(msg) { var e = document.querySelector('.toast'); if (e) e.remove(); var t = document
+                    .createElement('div');
+                t.className = 'toast';
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(function() { t.remove(); }, 2000); }
+
+            function shuffleArray(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math
+                        .floor(Math.random() * (i + 1)); var temp = a[i];
+                    a[i] = a[j];
+                    a[j] = temp; } return a; }
+
+            function resetModuleStats() { correctCount = 0;
+                wrongCount = 0;
+                streakCount = 0;
+                currentQuestionIndex = 0;
+                answered = false;
+                questionHistory = [];
+                subAnswers = {};
+                subCorrect = {};
+                subAnswered = {};
+                allSubAnswered = false;
+                updateStatsDisplay(); }
+
+            function loadModule(tabIndex) { currentTab = tabIndex;
+                resetModuleStats(); var pool = allQuestionPools[tabIndex];
+                shuffledQuestions = shuffleArray(pool);
+                currentQuestionIndex = 0; if (shuffledQuestions.length > 0) { renderQuestion(shuffledQuestions[0]); } else {
+                    mainContent.innerHTML =
+                        '<div class="empty-state"><span class="icon">📭</span>暂无题目</div>';
+                    navButtons.classList.add('hidden'); }
+                updateProgressText();
+                updateNavButtons(); }
+
+            function renderQuestion(question) { allSubAnswered = false;
+                subAnswers = {};
+                subCorrect = {};
+                subAnswered = {}; var total = shuffledQuestions.length; var current = currentQuestionIndex + 1; var
+                    progressPercent = total > 0 ? Math.round((current / total) * 100) : 0; var moduleLabels = [
+                        '🧱 基础物理量记忆', '🔄 单位换算', '📐 公式匹配', '⚖️ 概念辨析']; var moduleLabel = moduleLabels[
+                    currentTab] || '';
+                var html =
+                    '<div class="progress-wrap"><div class="progress-fill" style="width:' + progressPercent +
+                    '%"></div></div><div class="question-card" id="questionCard"><div class="question-label">' +
+                    moduleLabel + ' <span class="badge">第' + current + '/' + total + '题</span></div>';
+                if (currentTab === 0 && question.subQuestions) { html += '<div class="question-text">' + question.text +
+                        '</div>';
+                    question.subQuestions.forEach(function(sq, si) { var optionsHTML = sq.options.map(function(opt,
+                            i) { var letter = String.fromCharCode(65 + i); return '<button class="option-btn sub-option" data-sub="' +
+                                si + '" data-index="' + i + '" data-letter="' + letter +
+                                '"><span class="option-letter">' + letter + '</span><span>' + opt +
+                                '</span></button>'; }).join('');
+                        html += '<div class="sub-question" id="subQ' + si +
+                            '"><div class="sub-question-label">' + sq.label + '</div><div class="sub-question-text">' +
+                            sq.text + '</div><div class="options-grid" id="subOptions' + si + '">' + optionsHTML +
+                            '</div></div>'; });
+                    html += '<div class="explanation-area" id="explanationArea"></div></div>';
+                    mainContent.innerHTML = html;
+                    navButtons.classList.remove('hidden');
+                    question.subQuestions.forEach(function(sq, si) { var btns = document.querySelectorAll(
+                            '#subOptions' + si + ' .sub-option');
+                        btns.forEach(function(btn) { btn.addEventListener('click', function() { if (
+                                subAnswered[si]) return;
+                                subAnswered[si] = true; var selectedIndex = parseInt(this
+                                    .getAttribute('data-index')); var selectedAnswer = sq.options[
+                                    selectedIndex
+                                ]; var isCorrect = (selectedAnswer === sq.answer);
+                                subAnswers[si] = selectedAnswer;
+                                subCorrect[si] = isCorrect;
+                                btns.forEach(function(b) { b.classList.add('disabled'); }); if (
+                                    isCorrect) { this.classList.add('correct-choice'); } else { this
+                                        .classList.add('wrong-choice'); var correctIdx = sq.options
+                                        .indexOf(sq.answer);
+                                    btns[correctIdx].classList.add('show-correct'); } if (subAnswered[
+                                        0] && subAnswered[1] && subAnswered[2]) { allSubAnswered =
+                                    true; var allCorrect = subCorrect[0] && subCorrect[1] &&
+                                        subCorrect[2]; if (allCorrect) { correctCount++;
+                                        streakCount++;
+                                        removeFromWrongbook(question);
+                                        showExplanation('correct', question); } else { wrongCount++;
+                                        streakCount = 0; var wrongAnswers = []; if (!subCorrect[
+                                            0]) wrongAnswers.push('符号: ' + subAnswers[0] +
+                                            '(正确:' + question.subQuestions[0].answer + ')'); if (
+                                            !subCorrect[1]) wrongAnswers.push('单位: ' + subAnswers[
+                                                1] + '(正确:' + question.subQuestions[1].answer +
+                                            ')'); if (!subCorrect[2]) wrongAnswers.push('公式: ' +
+                                            subAnswers[2] + '(正确:' + question.subQuestions[2]
+                                            .answer + ')'); var userAnswerStr = wrongAnswers.join(
+                                            '; ');
+                                        addToWrongbook({ text: question.text, options: [],
+                                            answer: question.subQuestions.map(function(s) { return s
+                                                .answer; }).join(' | '), explain: question.explain,
+                                            module: question.module }, userAnswerStr || '全部答错');
+                                        showExplanation('wrong', question); }
+                                    updateStatsDisplay();
+                                    updateProgressText();
+                                    updateNavButtons(); if (streakCount > 0 && streakCount % 5 ===
+                                        0) showToast('🔥 连续答对 ' + streakCount + ' 题！'); } }); }); }); } else {
+                    answered = false; var optionsHTML = question.options.map(function(opt, i) { var letter = String
+                            .fromCharCode(65 + i); return '<button class="option-btn" data-index="' + i +
+                            '" data-letter="' + letter + '"><span class="option-letter">' + letter +
+                            '</span><span>' + opt + '</span></button>'; }).join('');
+                    html += '<div class="question-text">' + question.text +
+                        '</div><div class="options-grid" id="optionsGrid">' + optionsHTML +
+                        '</div><div class="explanation-area" id="explanationArea"></div></div>';
+                    mainContent.innerHTML = html;
+                    navButtons.classList.remove('hidden'); var historyRecord = questionHistory.find(function(h) { return h
+                            .questionIndex === currentQuestionIndex; }); if (historyRecord) { answered = true;
+                        allSubAnswered = true; var optionBtns = document.querySelectorAll('.option-btn'); var
+                            correctIndex = question.options.indexOf(question.answer); var userIndex = question
+                            .options.indexOf(historyRecord.userAnswer);
+                        optionBtns.forEach(function(b) { b.classList.add('disabled'); }); if (historyRecord.isCorrect) {
+                            optionBtns[userIndex].classList.add('correct-choice');
+                            showExplanation('correct', question); } else { optionBtns[userIndex].classList.add(
+                                'wrong-choice');
+                            optionBtns[correctIndex].classList.add('show-correct');
+                            showExplanation('wrong', question); } } else { var optionBtns = document.querySelectorAll(
+                            '.option-btn');
+                        optionBtns.forEach(function(btn) { btn.addEventListener('click', function() { if (answered)
+                                return;
+                                answered = true;
+                                allSubAnswered = true; var si = parseInt(this.getAttribute(
+                                'data-index')); var sa = question.options[si]; var ic = (sa ===
+                                    question.answer);
+                                handleAnswer(question, sa, ic); }); }); } }
+                updateProgressText();
+                updateNavButtons();
+                window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+            function handleAnswer(question, userAnswer, isCorrect) { var optionBtns = document.querySelectorAll(
+                    '.option-btn'); var correctIndex = question.options.indexOf(question.answer); var userIndex =
+                    question.options.indexOf(userAnswer);
+                optionBtns.forEach(function(b) { b.classList.add('disabled'); }); if (isCorrect) { correctCount++;
+                    streakCount++;
+                    optionBtns[userIndex].classList.add('correct-choice');
+                    showExplanation('correct', question);
+                    removeFromWrongbook(question); } else { wrongCount++;
+                    streakCount = 0;
+                    optionBtns[userIndex].classList.add('wrong-choice');
+                    optionBtns[correctIndex].classList.add('show-correct');
+                    showExplanation('wrong', question);
+                    addToWrongbook(question, userAnswer); } var ei = questionHistory.findIndex(function(h) { return h
+                        .questionIndex === currentQuestionIndex; }); var rec = { questionIndex: currentQuestionIndex,
+                    userAnswer: userAnswer, isCorrect: isCorrect }; if (ei >= 0) questionHistory[ei] = rec;
+                else questionHistory.push(rec);
+                updateStatsDisplay();
+                updateProgressText();
+                updateNavButtons(); if (streakCount > 0 && streakCount % 5 === 0 && isCorrect) showToast(
+                    '🔥 连续答对 ' + streakCount + ' 题！'); }
+
+            function showExplanation(type, question) { var area = document.getElementById('explanationArea'); if (!area)
+                    return;
+                area.className = 'explanation-area ' + type + '-exp show';
+                area.innerHTML = question.explain; }
+
+            function goToQuestion(index) { if (index < 0 || index >= shuffledQuestions.length) return;
+                currentQuestionIndex = index;
+                renderQuestion(shuffledQuestions[currentQuestionIndex]);
+                window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+            function updateNavButtons() { var total = shuffledQuestions.length;
+                btnPrev.disabled = currentQuestionIndex <= 0; if (currentQuestionIndex < total - 1) { btnNext.disabled =
+                        false;
+                    btnNext.textContent = '下一题 ▶'; } else if (currentQuestionIndex === total - 1) { if (allSubAnswered ||
+                        answered) { btnNext.disabled = false;
+                        btnNext.textContent = '完成 🎉'; } else { btnNext.disabled = true;
+                        btnNext.textContent = '请先回答'; } } else { btnNext.disabled = true; } }
+
+            function updateStatsDisplay() { correctCountEl.textContent = correctCount;
+                wrongCountEl.textContent = wrongCount;
+                streakCountEl.textContent = streakCount;
+                streakCountEl.style.color = streakCount >= 5 ? '#c8890a' : ''; }
+
+            function updateProgressText() { var total = shuffledQuestions.length; var current = Math.min(
+                    currentQuestionIndex + 1, total);
+                progressTextEl.textContent = total > 0 && currentQuestionIndex < total ? current + '/' + total : (total >
+                    0 ? total + '/' + total + ' ✅' : '0/0'); }
+
+            function showModuleComplete() { var total = shuffledQuestions.length; var accuracy = total > 0 ? Math.round((
+                        correctCount / total) * 100) : 0;
+                var emoji = '🎉',
+                    msg = '太棒了！肌肉记忆已形成！'; if (accuracy >= 90) { emoji = '🏆';
+                    msg = '优秀！基础非常扎实！'; } else if (accuracy >= 70) { emoji = '👍';
+                    msg = '不错，再刷一遍巩固！'; } else if (accuracy >= 50) { emoji = '📚';
+                    msg = '还需加油，建议重刷！'; } else { emoji = '💪';
+                    msg = '别灰心，错题本会帮你！'; }
+                mainContent.innerHTML =
+                    '<div class="complete-banner"><span class="big-emoji">' + emoji + '</span><h3>' + msg +
+                    '</h3><p>✅ 正确：' + correctCount + ' / ' + total + '</p><p>📊 正确率：<strong>' + accuracy +
+                    '%</strong></p><p style="color:var(--text2);font-size:0.7rem;">错题已自动保存，可随时复习</p></div><div class="progress-wrap" style="margin-top:6px;"><div class="progress-fill" style="width:100%;background:var(--correct);"></div></div>';
+                navButtons.classList.add('hidden'); }
+
+            function renderWrongbookList() { if (wrongbook.length === 0) { wrongbookList.innerHTML =
+                        '<div class="empty-state"><span class="icon">🎯</span>错题本为空<br>继续刷题积累吧！</div>'; return; }
+                wrongbookList.innerHTML = wrongbook.map(function(w, i) { return '<div class="wrongbook-item"><div class="wb-q">' +
+                        (i + 1) + '. ' + (w.text || '').replace(/<[^>]*>/g, '') +
+                        '</div><div><span class="wb-your">你的答案：' + w.userAnswer +
+                        '</span><span class="wb-answer">✓ ' + w.answer +
+                        '</span></div><div class="wb-explain">' + (w.explain || '').replace(/<[^>]*>/g, '') +
+                        '</div></div>'; }).join(''); }
+
+            function openWrongbook() { renderWrongbookList();
+                modalOverlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; }
+
+            function closeWrongbook() { modalOverlay.classList.add('hidden');
+                document.body.style.overflow = ''; }
+
+            tabBtns.forEach(function(btn) { btn.addEventListener('click', function() { var ti = parseInt(this
+                        .getAttribute('data-tab')); if (ti === currentTab && shuffledQuestions.length > 0 &&
+                        currentQuestionIndex < shuffledQuestions.length && !allSubAnswered && !answered) { if (confirm(
+                            '确定重刷当前模块？进度清零。')) { tabBtns.forEach(function(b) { b.classList.remove(
+                                'active'); });
+                            this.classList.add('active');
+                            loadModule(ti); } } else if (ti !== currentTab) { tabBtns.forEach(function(b) { b.classList
+                            .remove('active'); });
+                        this.classList.add('active');
+                        loadModule(ti); }
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); }); });
+            btnPrev.addEventListener('click', function() { if (currentQuestionIndex > 0) goToQuestion(currentQuestionIndex -
+                1); });
+            btnNext.addEventListener('click', function() { if (currentQuestionIndex < shuffledQuestions.length - 1) {
+                    goToQuestion(currentQuestionIndex + 1); } else if (currentQuestionIndex === shuffledQuestions
+                    .length - 1) { if (!allSubAnswered && !answered) { showToast('请先回答当前题目'); } else {
+                        showModuleComplete(); } } });
+            btnRestart.addEventListener('click', function() { if (confirm('确定重刷？进度清零。')) { loadModule(currentTab);
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+            btnWrongbook.addEventListener('click', openWrongbook);
+            btnModalClose.addEventListener('click', closeWrongbook);
+            modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closeWrongbook(); });
+            var touchStartY = 0;
+            modalSheet.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; });
+            modalSheet.addEventListener('touchmove', function(e) { if (e.touches[0].clientY - touchStartY > 60 && modalSheet
+                    .scrollTop <= 5) closeWrongbook(); });
+
+            function init() { loadWrongbook();
+                updateWrongbookBadge();
+                loadModule(0);
+                tabBtns.forEach(function(b) { b.classList.remove('active'); });
+                tabBtns[0].classList.add('active'); }
+            init();
+            console.log('✅ 物理肌肉记忆训练已就绪 - 中考真题已改为填空题，点击空白处查看答案');
+        })();
+    </script>
+</body>
+</html>
